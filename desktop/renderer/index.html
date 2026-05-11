@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8">
+    <title>FB Real Estate Collector</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">🏠</div>
+        <div>
+          <h1>FB Real Estate Collector</h1>
+          <p class="muted small" id="subtitle">รวบรวมโพสต์จาก Facebook group อสังหาฯ ในที่เดียว</p>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab" data-tab="posts" role="tab">📋 Posts</button>
+        <button class="tab" data-tab="setup" role="tab">📖 Setup</button>
+        <button class="tab" data-tab="settings" role="tab">⚙️ Settings</button>
+      </nav>
+      <div class="topbar-status">
+        <span id="connectionStatus" class="status-pill" title="Extension connection"></span>
+      </div>
+    </header>
+
+    <!-- ============== POSTS TAB ============== -->
+    <section id="tab-posts" class="tab-panel" role="tabpanel">
+      <div class="toolbar">
+        <div class="counts">
+          <span id="postCount" class="badge">0 posts</span>
+          <span id="favCount" class="badge fav-badge">★ 0</span>
+          <span id="aiCount" class="badge ai-badge-pill">🤖 0</span>
+        </div>
+        <div class="toolbar-actions">
+          <button id="enhanceButton" title="ใช้ AI ช่วยสกัดข้อมูลโพสต์ที่ regex จัดการไม่ครบ">🤖 AI Enhance</button>
+          <button id="exportCsvButton" class="ghost">Export CSV</button>
+          <button id="exportJsonButton" class="ghost">Export JSON</button>
+          <button id="clearButton" class="danger ghost">Clear all</button>
+        </div>
+      </div>
+
+      <section class="filters">
+        <input id="searchInput" type="search" placeholder="🔍 ค้นหา (location, author, keyword)">
+        <select id="groupFilter"><option value="all">📂 Group: All</option></select>
+        <select id="listingFilter"><option value="all">Listing: All</option></select>
+        <select id="propertyFilter"><option value="all">Property: All</option></select>
+        <select id="categoryFilter"><option value="all">Category: All</option></select>
+        <input id="fromDate" type="date" title="ตั้งแต่วันที่">
+        <label class="fav-toggle" title="แสดงเฉพาะที่กดดาว">
+          <input id="favoritesOnly" type="checkbox">
+          <span>★ Favorites</span>
+        </label>
+        <label class="fav-toggle ai-toggle" title="แสดงเฉพาะที่ AI ช่วยสกัดข้อมูล">
+          <input id="aiEnhancedOnly" type="checkbox">
+          <span>🤖 AI only</span>
+        </label>
+      </section>
+
+      <main id="results" class="results"></main>
+
+      <div id="selectionBar" class="selection-bar" hidden>
+        <div class="selection-info">
+          <span id="selectedCount">เลือก 0 โพสต์</span>
+          <button id="selectAllVisibleBtn" type="button" class="ghost small-btn">เลือกทั้งหน้า</button>
+          <button id="clearSelectionBtn" type="button" class="ghost small-btn">ยกเลิก</button>
+        </div>
+        <div class="selection-actions">
+          <button id="bulkEnhanceBtn" type="button">🤖 AI Enhance</button>
+          <button id="bulkFavoriteBtn" type="button" class="ghost">★ Favorite</button>
+          <button id="bulkUnfavoriteBtn" type="button" class="ghost">☆ Unfavorite</button>
+          <button id="bulkDeleteBtn" type="button" class="danger ghost">🗑 Delete</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== SETUP TAB ============== -->
+    <section id="tab-setup" class="tab-panel" role="tabpanel" hidden>
+      <div class="setup-container">
+        <div class="setup-hero">
+          <h2>เริ่มต้นใช้งาน — 5 ขั้นตอนเท่านั้น</h2>
+          <p class="muted">App นี้คู่กับ Chrome Extension ที่จะติดตั้งบนเบราว์เซอร์ของคุณ Extension จะดึงโพสต์จากกลุ่ม Facebook ที่คุณเปิดอยู่ แล้วส่งกลับมาเก็บที่นี่</p>
+        </div>
+
+        <ol class="wizard-steps">
+
+          <li class="wizard-step" data-step="1">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <h3>📦 บันทึก Extension ลงเครื่อง</h3>
+              <p>กดปุ่มด้านล่าง แล้วเลือกตำแหน่งที่อยากบันทึก (แนะนำ Desktop) — โฟลเดอร์ <code>fb-real-estate-extension</code> จะถูกสร้างขึ้น</p>
+              <div class="step-actions">
+                <button id="exportExtensionButton">💾 Save Extension to Desktop</button>
+                <span id="exportExtStatus" class="muted small"></span>
+              </div>
+            </div>
+          </li>
+
+          <li class="wizard-step" data-step="2">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <h3>🌐 เปิดหน้า Extensions ใน Chrome</h3>
+              <p>เปิด Chrome → คัดลอก URL นี้ไปวางใน address bar (หรือกดปุ่ม)</p>
+              <div class="code-block">
+                <code id="extensionsUrl">chrome://extensions</code>
+                <button class="copy-btn" data-copy="chrome://extensions" title="Copy">📋</button>
+              </div>
+              <p class="muted small">หมายเหตุ: ต้องเปิดใน Chrome เอง (เราเปิดให้จาก app ไม่ได้เพราะ Chrome ไม่อนุญาต) — สำหรับ Edge/Brave ใช้ <code>edge://extensions</code> / <code>brave://extensions</code></p>
+            </div>
+          </li>
+
+          <li class="wizard-step" data-step="3">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <h3>🔧 เปิด Developer mode</h3>
+              <p>ที่หน้า Extensions ดูที่<strong>มุมขวาบน</strong> — เปิด toggle "Developer mode"</p>
+              <div class="step-illust">
+                <svg viewBox="0 0 320 80" class="illust">
+                  <rect x="0" y="0" width="320" height="80" rx="6" fill="#f3f4f6"/>
+                  <text x="14" y="32" fill="#374151" font-size="13">Extensions</text>
+                  <text x="14" y="56" fill="#9ca3af" font-size="11">chrome://extensions</text>
+                  <rect x="180" y="20" width="120" height="36" rx="18" fill="#dbeafe"/>
+                  <text x="195" y="42" fill="#1e40af" font-size="12">Developer mode</text>
+                  <circle cx="282" cy="38" r="11" fill="#2563eb"/>
+                  <circle cx="282" cy="38" r="7" fill="#fff"/>
+                </svg>
+              </div>
+            </div>
+          </li>
+
+          <li class="wizard-step" data-step="4">
+            <div class="step-num">4</div>
+            <div class="step-body">
+              <h3>📂 กด "Load unpacked" → เลือกโฟลเดอร์</h3>
+              <p>หลังเปิด Developer mode จะมี 3 ปุ่มขึ้นมา: <strong>Load unpacked</strong> / Pack extension / Update</p>
+              <p>กด <strong>Load unpacked</strong> → เลือกโฟลเดอร์ <code>fb-real-estate-extension</code> ที่บันทึกไว้ในขั้น 1</p>
+              <div class="step-illust">
+                <svg viewBox="0 0 320 60" class="illust">
+                  <rect x="0" y="0" width="320" height="60" rx="6" fill="#f3f4f6"/>
+                  <rect x="14" y="14" width="100" height="32" rx="6" fill="#2563eb"/>
+                  <text x="32" y="34" fill="#fff" font-size="12" font-weight="600">Load unpacked</text>
+                  <rect x="124" y="14" width="100" height="32" rx="6" fill="#fff" stroke="#d1d5db"/>
+                  <text x="142" y="34" fill="#6b7280" font-size="12">Pack extension</text>
+                  <rect x="234" y="14" width="72" height="32" rx="6" fill="#fff" stroke="#d1d5db"/>
+                  <text x="256" y="34" fill="#6b7280" font-size="12">Update</text>
+                </svg>
+              </div>
+              <p class="muted small">ถ้าเห็น <strong>FB Real Estate Categorizer</strong> เพิ่มเข้ามาในรายการ = สำเร็จ ✓</p>
+            </div>
+          </li>
+
+          <li class="wizard-step" data-step="5">
+            <div class="step-num">5</div>
+            <div class="step-body">
+              <h3>📌 ปักหมุด → Login Facebook → ดึงโพสต์</h3>
+              <ol class="substeps">
+                <li>กดไอคอน <strong>🧩 jigsaw</strong> ที่ toolbar ของ Chrome → กดหมุด 📌 ข้าง FB Real Estate Categorizer</li>
+                <li>เปิด <a href="#" data-external="https://www.facebook.com">facebook.com</a> → login ตามปกติ</li>
+                <li>ไปที่กลุ่มอสังหาฯ ที่อยากเก็บโพสต์ (URL จะมี <code>/groups/...</code>)</li>
+                <li>คลิกไอคอน extension ที่ toolbar → กด <strong>Extract visible</strong> หรือ <strong>Start auto-collect</strong></li>
+                <li>โพสต์จะส่งกลับมาที่ app นี้อัตโนมัติ — ดูในแท็บ Posts</li>
+              </ol>
+              <div class="step-actions">
+                <button id="finishSetupButton" class="primary">✓ ทำเสร็จแล้ว — ไปที่ Posts</button>
+              </div>
+            </div>
+          </li>
+        </ol>
+
+        <hr class="divider">
+
+        <div class="setup-section">
+          <h3>💡 วิธีใช้งานทั่วไป</h3>
+          <dl class="how-list">
+            <dt>📋 Extract visible</dt>
+            <dd>เก็บเฉพาะโพสต์ที่อยู่บนหน้าจอตอนนั้น — เร็ว, ปลอดภัยที่สุด</dd>
+            <dt>🔄 Auto-collect</dt>
+            <dd>Extension จะ scroll + เก็บเองจนถึงวันที่ตั้งไว้ หรือสุดฟีด — ปรับ delay 8-15 วินาทีเพื่อลดความเสี่ยง</dd>
+            <dt>🤖 AI Enhance</dt>
+            <dd>ส่งโพสต์ที่ regex จัดการไม่ครบให้ OpenAI ช่วยสกัด → ใส่ API key ที่แท็บ Settings ก่อน</dd>
+            <dt>★ Favorites</dt>
+            <dd>กดดาวบนการ์ดเพื่อเก็บไว้ดูทีหลัง → ใช้ filter "★ Favorites" เพื่อแสดงเฉพาะอันที่กดดาว</dd>
+            <dt>📂 Group filter</dt>
+            <dd>กรองโพสต์ตามกลุ่มที่มา — เก็บได้หลาย group โดยไม่ปนกัน</dd>
+            <dt>📤 Export CSV/JSON</dt>
+            <dd>ส่งออกเป็นไฟล์ทำงานต่อ (Excel, Google Sheets) — รวม URL รูปทั้งหมด</dd>
+          </dl>
+        </div>
+
+        <div class="setup-section">
+          <h3>⚠️ Tips ลดความเสี่ยงโดน Facebook ban</h3>
+          <ul class="tips-list">
+            <li><strong>Scroll ปกติ</strong> — ไม่ต้อง auto-collect รัวๆ ทั้งวัน — เก็บเป็นรอบสั้นๆ ครั้งละ 50-100 posts</li>
+            <li><strong>Delay ≥ 8 วินาที</strong> — ใน Auto-collect ตั้ง Delay (วิ) ให้สูง เพื่อจำลองพฤติกรรมคนปกติ</li>
+            <li><strong>ใช้ session ปกติ</strong> — Login FB เหมือนคนใช้จริง อย่าเปิดทิ้งไว้นานๆ โดยไม่ทำอะไร</li>
+            <li><strong>หยุดทันทีเมื่อเจอ checkpoint</strong> — ถ้า FB ขึ้น "verify your identity" หรือ captcha ให้หยุดใช้ extension อย่างน้อย 24 ชม.</li>
+            <li><strong>Account สำรอง</strong> — ถ้าใช้บ่อย พิจารณาใช้ FB account สำหรับงานนี้โดยเฉพาะ</li>
+          </ul>
+        </div>
+
+        <div class="setup-section">
+          <h3>❓ FAQ</h3>
+          <details><summary>Extract แล้วโพสต์ไม่เข้า app?</summary>
+            <p>ตรวจสอบว่า: (1) เปิด app ค้างไว้, (2) status indicator มุมขวาบนเป็น 🟢, (3) ใน popup ของ extension ติ๊ก "ส่งไป Desktop App" + URL = <code>http://127.0.0.1:8787/api/posts</code></p>
+          </details>
+          <details><summary>OpenAI API key รับยังไง?</summary>
+            <p>ไปที่ <a href="#" data-external="https://platform.openai.com/api-keys">platform.openai.com/api-keys</a> → Create new secret key → copy ขึ้นต้นด้วย <code>sk-...</code> → วางในแท็บ Settings ที่นี่</p>
+          </details>
+          <details><summary>ค่าใช้จ่าย AI Enhance เท่าไหร่?</summary>
+            <p>Default <code>gpt-4o-mini</code> ราคา ~$0.0002 ต่อโพสต์ → 1,000 โพสต์ ≈ $0.20 (~7 บาท) เท่านั้น • โพสต์ที่ regex confidence สูงอยู่แล้วจะถูก skip ไม่เปลือง quota</p>
+          </details>
+          <details><summary>Author แสดงไม่ตรงหรือว่างเปล่า?</summary>
+            <p>FB เปลี่ยนโครงสร้าง DOM เป็นระยะ — refresh หน้า FB แล้วลอง extract ใหม่ ถ้ายังไม่ได้ บอกผู้พัฒนา (ส่งตัวอย่าง HTML ของโพสต์) เพื่อ update selector</p>
+          </details>
+          <details><summary>โดน FB ban ทำยังไง?</summary>
+            <p>หยุดใช้ extension อย่างน้อย 24-48 ชม. → Login จากมือถือดูสถานะ → ทำตาม identity verification ของ FB → กลับมาใช้แบบ rate ช้าลงและไม่หนัก</p>
+          </details>
+        </div>
+
+        <div class="setup-section about-section">
+          <h3>ℹ️ About</h3>
+          <p class="muted small">FB Real Estate Collector v0.1 • Hybrid app: Chrome extension + Electron desktop • Local SQLite storage • Optional OpenAI AI extraction</p>
+          <p class="muted small">⚠️ ใช้กับโพสต์ที่คุณมีสิทธิ์เข้าถึงเท่านั้น ไม่ใช่เครื่องมือ bypass การล็อกอิน/access control</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== SETTINGS TAB ============== -->
+    <section id="tab-settings" class="tab-panel" role="tabpanel" hidden>
+      <div class="settings-container">
+        <h2>⚙️ Settings</h2>
+
+        <div class="settings-card">
+          <h3>🤖 OpenAI (AI Enhance)</h3>
+          <p class="muted small">เก็บใน application data ของเครื่องคุณเท่านั้น — ไม่ส่งไปไหน</p>
+          <label class="setting-row">
+            <span class="setting-label">API key</span>
+            <input id="openaiKey" type="password" placeholder="sk-...">
+          </label>
+          <label class="setting-row">
+            <span class="setting-label">Model</span>
+            <input id="openaiModel" type="text" value="gpt-4o-mini">
+          </label>
+          <p class="muted small">ราคาประมาณ: <code>gpt-4o-mini</code> ~$0.0002/post • <code>gpt-5-nano</code> ~$0.0001/post (ถ้ามี) • <a href="#" data-external="https://platform.openai.com/api-keys">รับ API key</a></p>
+          <button id="saveSettingsButton" class="primary">บันทึก</button>
+          <span id="settingsSavedMsg" class="muted small"></span>
+        </div>
+
+        <div class="settings-card">
+          <h3>🔌 Server</h3>
+          <p class="muted small">Extension ต้อง POST มาที่ URL นี้</p>
+          <div class="code-block">
+            <code id="serverUrl">http://127.0.0.1:8787/api/posts</code>
+            <button class="copy-btn" data-copy-target="serverUrl" title="Copy">📋</button>
+          </div>
+          <p id="serverInfo" class="muted small"></p>
+        </div>
+
+        <div class="settings-card">
+          <h3>🗂 Groups</h3>
+          <p class="muted small">รายการกลุ่มที่เก็บโพสต์ไว้</p>
+          <div id="groupsList" class="groups-list"></div>
+        </div>
+
+        <div class="settings-card">
+          <h3>🔄 Re-enhance ทั้ง DB</h3>
+          <p class="muted small">บังคับให้ AI ประมวลผลโพสต์ทุกอันใหม่ — ใช้เมื่อต้องการล้างข้อมูลเก่าที่อาจมาจาก logic เวอร์ชั่นก่อน</p>
+          <button id="reenhanceAllButton">🤖 Re-enhance ALL posts</button>
+          <span id="reenhanceStatus" class="muted small"></span>
+        </div>
+
+        <div class="settings-card danger-zone">
+          <h3>⚠️ Danger zone</h3>
+          <p class="muted small">การกระทำเหล่านี้ย้อนกลับไม่ได้</p>
+          <button id="resetSetupButton" class="ghost">รีเซ็ต Setup wizard (เพื่อดูใหม่)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== TOAST CONTAINER ============== -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- ============== CARD TEMPLATE ============== -->
+    <template id="cardTemplate">
+      <article class="card">
+        <div class="card-top">
+          <div class="card-top-left">
+            <input type="checkbox" class="select-checkbox" title="Select">
+            <span class="confidence"></span>
+            <span class="group-badge" hidden></span>
+            <span class="tags"></span>
+          </div>
+          <div class="card-top-right">
+            <div class="ai-badge" hidden>AI ✨</div>
+            <button class="fav-button" type="button" title="Favorite">☆</button>
+          </div>
+        </div>
+        <h3 class="title"></h3>
+        <p class="posted muted small"></p>
+        <dl class="fields"></dl>
+        <div class="images"></div>
+        <details>
+          <summary>Original text</summary>
+          <pre></pre>
+        </details>
+        <div class="links">
+          <a class="author-link" target="_blank"></a>
+          <a class="post-link" target="_blank"></a>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>

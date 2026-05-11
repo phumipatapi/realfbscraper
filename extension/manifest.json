@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "FB Real Estate Categorizer",
+  "version": "0.1.0",
+  "description": "Categorize real-estate Facebook group posts you can already view. Runs only on facebook.com when you click the action.",
+  "permissions": ["activeTab", "scripting", "storage", "downloads"],
+  "host_permissions": [
+    "https://www.facebook.com/*",
+    "https://m.facebook.com/*",
+    "https://web.facebook.com/*",
+    "https://api.openai.com/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "action": {
+    "default_title": "Categorize visible FB posts",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

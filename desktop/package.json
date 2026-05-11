@@ -1,0 +1,71 @@
+{
+  "name": "fb-real-estate-collector",
+  "version": "0.2.0",
+  "description": "Local desktop app + Chrome extension to collect, categorize and browse Facebook group real-estate posts",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node scripts/sync-extension.js && electron .",
+    "sync-extension": "node scripts/sync-extension.js",
+    "prebuild": "node scripts/sync-extension.js",
+    "build:mac": "npm run prebuild && electron-builder --mac",
+    "build:win": "npm run prebuild && electron-builder --win",
+    "build:all": "npm run prebuild && electron-builder --mac --win",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "express": "^4.21.2",
+    "cors": "^2.8.5"
+  },
+  "build": {
+    "appId": "com.fbrealestate.collector",
+    "productName": "FB Real Estate Collector",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      { "from": "resources/extension", "to": "extension" }
+    ],
+    "mac": {
+      "target": [
+        { "target": "dmg", "arch": ["universal"] }
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "assets/icon.png",
+      "gatekeeperAssess": false
+    },
+    "dmg": {
+      "writeUpdateInfo": false,
+      "title": "FB Real Estate Collector",
+      "contents": [
+        { "x": 130, "y": 220, "type": "file" },
+        { "x": 410, "y": 220, "type": "link", "path": "/Applications" },
+        { "x": 270, "y": 360, "type": "file", "path": "installer-readme.txt", "name": "READ ME FIRST.txt" }
+      ]
+    },
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] }
+      ],
+      "icon": "assets/icon.png"
+    },
+    "linux": {
+      "target": ["AppImage"],
+      "icon": "assets/icon.png",
+      "category": "Office"
+    }
+  }
+}

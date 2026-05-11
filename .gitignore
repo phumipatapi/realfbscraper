@@ -1,0 +1,41 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Electron build
+desktop/dist/
+desktop/resources/extension/
+
+# Local data / secrets
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+.env
+.env.*
+!.env.example
+
+# User exports
+fb-real-estate-posts*.csv
+fb-real-estate-posts*.json
+
+# Claude Code
+.claude/
+
+# Misc logs
+*.log

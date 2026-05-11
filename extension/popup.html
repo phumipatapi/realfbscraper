@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>FB Real Estate Categorizer</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <header>
+      <h1>FB Real Estate</h1>
+      <p id="groupUrl" class="muted">เปิดหน้า Facebook group ที่ต้องการก่อน</p>
+    </header>
+
+    <section class="actions">
+      <button id="extractButton" type="button">Extract visible</button>
+      <button id="clearButton" type="button" class="secondary">Clear</button>
+    </section>
+
+    <section class="auto-panel">
+      <div class="auto-row">
+        <label>
+          เก็บโพสต์ตั้งแต่วันที่
+          <input id="fromDate" type="date">
+        </label>
+        <label class="narrow">
+          Max scrolls
+          <input id="maxScrolls" type="number" min="1" max="500" value="40">
+        </label>
+      </div>
+      <div class="auto-row">
+        <label class="narrow">
+          Delay (วิ)
+          <input id="delaySec" type="number" min="1" max="20" step="0.5" value="3">
+        </label>
+        <button id="autoStartButton" type="button" class="primary-soft">Start auto-collect</button>
+        <button id="autoStopButton" type="button" class="secondary" disabled>Stop</button>
+      </div>
+    </section>
+
+    <details class="ai-panel" open>
+      <summary>🖥️ ส่งไป Desktop App</summary>
+      <div class="ai-body">
+        <label class="full">
+          <input id="sendToDesktopToggle" type="checkbox" checked>
+          <span>POST โพสต์ที่ extract ไปยัง desktop app (localhost:8787)</span>
+        </label>
+        <label class="full">
+          Desktop endpoint
+          <input id="desktopUrl" type="text" value="http://127.0.0.1:8787/api/posts">
+        </label>
+        <p id="desktopStatus" class="muted small"></p>
+      </div>
+    </details>
+
+    <details class="ai-panel">
+      <summary>🤖 OpenAI GPT (ช่วยสกัดข้อมูลแม่นขึ้น)</summary>
+      <div class="ai-body">
+        <label class="full">
+          OpenAI API key
+          <input id="openaiKey" type="password" placeholder="sk-...">
+        </label>
+        <label class="full">
+          Model
+          <input id="openaiModel" type="text" placeholder="gpt-4o-mini" value="gpt-4o-mini">
+        </label>
+        <div class="auto-row">
+          <label class="full">
+            <input id="aiAutoToggle" type="checkbox">
+            <span>Auto-enhance โพสต์ที่ regex มั่นใจน้อย (&lt;70%) หลัง extract</span>
+          </label>
+        </div>
+        <div class="auto-row">
+          <button id="aiEnhanceButton" type="button" class="secondary">Enhance ทุกโพสต์ตอนนี้</button>
+          <span id="aiStatus" class="muted small"></span>
+        </div>
+        <p class="muted small">
+          API key เก็บใน Chrome storage ของเครื่องคุณเท่านั้น —
+          <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">รับ key</a>
+          • gpt-4o-mini ~$0.00015/1k tokens (โพสต์ 1000 ตัว ≈ $0.05)
+        </p>
+      </div>
+    </details>
+
+    <section class="status">
+      <p id="statusMessage" role="status"></p>
+      <p id="autoProgress" class="muted small"></p>
+      <p class="muted small">
+        เปิดหน้า group แล้วกดปุ่ม Extract สำหรับโพสต์ที่เห็นอยู่,
+        หรือกด Start auto-collect เพื่อให้มัน scroll เก็บเองจนถึงวันที่ตั้งไว้
+      </p>
+    </section>
+
+    <section class="filters">
+      <input id="searchFilter" type="search" placeholder="ค้นหา (ที่ตั้ง, เบอร์, keyword)">
+      <div class="filter-row">
+        <select id="listingFilter"><option value="all">Listing: All</option></select>
+        <select id="propertyFilter"><option value="all">Property: All</option></select>
+        <select id="categoryFilter"><option value="all">Category: All</option></select>
+      </div>
+    </section>
+
+    <section class="summary">
+      <span id="postCount">0</span> posts •
+      <button id="exportJsonButton" type="button" class="link" disabled>Export JSON</button> •
+      <button id="exportCsvButton" type="button" class="link" disabled>Export CSV</button>
+    </section>
+
+    <section id="results" class="results"></section>
+
+    <template id="postCardTemplate">
+      <article class="card">
+        <div class="card-top">
+          <span class="confidence"></span>
+          <span class="tags"></span>
+        </div>
+        <h3 class="card-title"></h3>
+        <p class="posted-at muted small"></p>
+        <dl class="fields"></dl>
+        <details>
+          <summary>Original text</summary>
+          <pre></pre>
+        </details>
+        <div class="card-links">
+          <a class="author-link" target="_blank" rel="noopener"></a>
+          <a class="post-link" target="_blank" rel="noopener"></a>
+        </div>
+      </article>
+    </template>
+
+    <script src="categorizer.js"></script>
+    <script src="gpt.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
