@@ -3,7 +3,7 @@
   "name": "FB Real Estate Categorizer",
   "version": "0.1.0",
   "description": "Categorize real-estate Facebook group posts you can already view. Runs only on facebook.com when you click the action.",
-  "permissions": ["activeTab", "scripting", "storage", "downloads"],
+  "permissions": ["activeTab", "scripting", "storage", "downloads", "alarms"],
   "host_permissions": [
     "https://www.facebook.com/*",
     "https://m.facebook.com/*",

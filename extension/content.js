@@ -393,11 +393,25 @@
     return { date: null, dateMs: null, text: "" };
   }
 
+  function isCommentArticle(article) {
+    const label = (article.getAttribute("aria-label") || "").trim();
+    if (label) {
+      if (/^(comment|reply)\b/i.test(label)) return true;
+      if (/^(ความคิดเห็น|ตอบกลับ)/i.test(label)) return true;
+      if (/\bcommented\b/i.test(label)) return true;
+    }
+    const parent = article.parentElement && article.parentElement.closest('[role="article"]');
+    if (parent && parent !== article) return true;
+    if (article.closest('[aria-label^="Comment"], [aria-label^="Reply"], [aria-label^="ความคิดเห็น"], [aria-label^="ตอบกลับ"]')) return true;
+    return false;
+  }
+
   async function extractPosts() {
     if (!isGroupUrl()) {
       return { ok: false, error: "เปิดหน้า Facebook group ก่อน (URL ต้องมี /groups/)" };
     }
-    const articles = Array.from(document.querySelectorAll('div[role="article"]'));
+    const articles = Array.from(document.querySelectorAll('div[role="article"]'))
+      .filter((a) => !isCommentArticle(a));
     const seen = new Set();
     const posts = [];
     let oldestDateMs = null;

@@ -258,6 +258,8 @@ function categorizeMany(rawTexts) {
   });
 }
 
-if (typeof window !== "undefined") {
-  window.Categorizer = { LABELS, extractPropertyFields, categorizePost, categorizeMany, normalizeText };
+{
+  const api = { LABELS, extractPropertyFields, categorizePost, categorizeMany, normalizeText };
+  if (typeof window !== "undefined") window.Categorizer = api;
+  if (typeof self !== "undefined") self.Categorizer = api;
 }
